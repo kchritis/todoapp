@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <title>Το To-Do App μου</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 50px; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); width: 400px; }
+        h2 { text-align: center; color: #333; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        button { cursor: pointer; border: none; border-radius: 5px; padding: 10px; font-weight: bold; }
+        .add-btn { background: #28a745; color: white; }
+        .task-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+        .delete-btn { background: #dc3545; color: white; padding: 5px 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Λίστα Εργασιών</h2>
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="Νέα εργασία...">
+        <button class="add-btn" onclick="addTask()">Προσθήκη</button>
+    </div>
+    <div id="taskList"></div>
+</div>
+
+<script>
+    async function loadTasks() {
+        const res = await fetch('/api/tasks');
+        const tasks = await res.json();
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+        tasks.forEach(t => {
+            list.innerHTML += `
+                    <div class="task-item">
+                        <span>${t.description}</span>
+                        <button class="delete-btn" onclick="deleteTask(${t.id})">Διαγραφή</button>
+                    </div>`;
+        });
+    }
+
+    async function addTask() {
+        const desc = document.getElementById('taskInput').value;
+        if(!desc) return;
+        await fetch('/api/tasks', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({description: desc, completed: false})
+        });
+        document.getElementById('taskInput').value = '';
+        loadTasks();
+    }
+
+    async function deleteTask(id) {
+        await fetch('/api/tasks/' + id, {method: 'DELETE'});
+        loadTasks();
+    }
+    loadTasks();
+</script>
+</body>
+</html>
